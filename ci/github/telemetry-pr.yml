@@ -1,0 +1,45 @@
+# Gate de queries N+1 no PR (pre-merge).
+# Copie para .github/workflows/ no seu projeto e aponte --scenarios para o SEU módulo.
+name: telemetry-checker (pre-merge)
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write   # necessário para publicar SARIF (annotations no PR)
+
+jobs:
+  query-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install -e ".[dev]"
+
+      - name: Testes (pytest) com relatório JUnit
+        run: pytest --junitxml=junit.xml
+
+      - name: Quality gate de queries → SARIF
+        env:
+          PYTHONPATH: .
+        # exit code != 0 reprova o job e bloqueia o merge
+        run: telemetry-checker run --scenarios examples.scenarios:spec --format sarif --out telemetry.sarif
+
+      - name: Publicar SARIF (annotations inline no diff)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: telemetry.sarif
+
+      - name: Publicar resultados de teste (JUnit)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit
+          path: junit.xml

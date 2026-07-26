@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "telemetry-checker"
+version = "0.1.0"
+description = "Quality gate agnóstico a ORM para aferir queries por escopo e caçar N+1 em Python."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Pedro Bluhm" }]
+keywords = ["n+1", "orm", "sqlalchemy", "django", "performance", "quality-gate", "pytest"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/PedroBluhm/telemetry-checker"
+Repository = "https://github.com/PedroBluhm/telemetry-checker"
+Issues = "https://github.com/PedroBluhm/telemetry-checker/issues"
+
+[project.optional-dependencies]
+sqlalchemy = ["sqlalchemy>=1.4"]
+django = ["django>=3.2"]
+cli = []
+sqlparse = ["sqlparse>=0.4"]
+dev = ["pytest>=7", "sqlalchemy>=1.4"]
+
+[project.scripts]
+telemetry-checker = "telemetry_checker.cli:main"
+
+[project.entry-points.pytest11]
+telemetry_checker = "telemetry_checker.pytest_plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/telemetry_checker"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.telemetry_checker]
+max_queries = 10
+nplusone_min_repeats = 2
+fail_on = "both"

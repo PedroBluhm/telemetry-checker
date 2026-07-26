@@ -1,0 +1,20 @@
+# Ambientes
+.venv/
+venv/
+
+# Caches Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Artefatos gerados pelo próprio telemetry-checker
+telemetry.sarif
+telemetry-junit.xml
+telemetry-report.md
